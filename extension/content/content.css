@@ -1,0 +1,405 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   LeetCode Solver – Content Script Styles
+   Premium dark theme, glassmorphism, smooth animations
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── CSS Variables ──────────────────────────────────────────────────── */
+:root {
+  --lcs-primary: #6366f1;
+  --lcs-primary-hover: #818cf8;
+  --lcs-bg: #0f0f23;
+  --lcs-bg-glass: rgba(15, 15, 35, 0.92);
+  --lcs-surface: rgba(30, 30, 60, 0.85);
+  --lcs-border: rgba(99, 102, 241, 0.2);
+  --lcs-text: #e2e8f0;
+  --lcs-text-dim: #94a3b8;
+  --lcs-success: #22c55e;
+  --lcs-warning: #f59e0b;
+  --lcs-error: #ef4444;
+  --lcs-easy: #22c55e;
+  --lcs-medium: #f59e0b;
+  --lcs-hard: #ef4444;
+  --lcs-radius: 12px;
+  --lcs-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(99, 102, 241, 0.1);
+  --lcs-panel-width: 460px;
+}
+
+/* ── Floating Solve Button ──────────────────────────────────────────── */
+
+#lcs-solve-btn {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border: none;
+  border-radius: 50px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6, #06b6d4);
+  background-size: 200% 200%;
+  color: #fff;
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  box-shadow: 0 8px 32px rgba(99, 102, 241, 0.4),
+              0 0 20px rgba(99, 102, 241, 0.15);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: lcs-gradient-shift 3s ease infinite, lcs-float 3s ease-in-out infinite;
+}
+
+#lcs-solve-btn:hover {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 12px 40px rgba(99, 102, 241, 0.55),
+              0 0 30px rgba(99, 102, 241, 0.25);
+}
+
+#lcs-solve-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+#lcs-solve-btn.lcs-solving {
+  pointer-events: none;
+  opacity: 0.85;
+  animation: none;
+}
+
+@keyframes lcs-gradient-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes lcs-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+/* Button spinner */
+.lcs-btn-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: lcs-spin 0.8s linear infinite;
+}
+
+@keyframes lcs-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Solution Panel ─────────────────────────────────────────────────── */
+
+#lcs-panel {
+  position: fixed;
+  top: 0;
+  right: -500px;
+  width: var(--lcs-panel-width);
+  height: 100vh;
+  z-index: 100000;
+  background: var(--lcs-bg-glass);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-left: 1px solid var(--lcs-border);
+  box-shadow: var(--lcs-shadow);
+  display: flex;
+  flex-direction: column;
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  transition: right 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+}
+
+#lcs-panel.lcs-panel-open {
+  right: 0;
+}
+
+/* ── Panel Header ───────────────────────────────────────────────────── */
+
+.lcs-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: rgba(99, 102, 241, 0.08);
+  border-bottom: 1px solid var(--lcs-border);
+  flex-shrink: 0;
+}
+
+.lcs-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--lcs-primary-hover);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.lcs-panel-title svg {
+  color: var(--lcs-primary);
+  filter: drop-shadow(0 0 4px rgba(99, 102, 241, 0.4));
+}
+
+.lcs-panel-close {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 6px;
+  color: var(--lcs-text-dim);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lcs-panel-close:hover {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.3);
+  color: var(--lcs-error);
+}
+
+/* ── Panel Body ─────────────────────────────────────────────────────── */
+
+.lcs-panel-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--lcs-border) transparent;
+}
+
+.lcs-panel-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.lcs-panel-body::-webkit-scrollbar-thumb {
+  background: var(--lcs-border);
+  border-radius: 3px;
+}
+
+/* ── Loading State ──────────────────────────────────────────────────── */
+
+.lcs-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 300px;
+  text-align: center;
+  color: var(--lcs-text);
+}
+
+.lcs-spinner {
+  width: 48px;
+  height: 48px;
+  border: 3px solid rgba(99, 102, 241, 0.15);
+  border-top-color: var(--lcs-primary);
+  border-radius: 50%;
+  animation: lcs-spin 0.9s linear infinite;
+  margin-bottom: 20px;
+}
+
+.lcs-loading p {
+  margin: 4px 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.lcs-loading-sub {
+  color: var(--lcs-text-dim) !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+}
+
+/* ── Error State ────────────────────────────────────────────────────── */
+
+.lcs-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 300px;
+  text-align: center;
+  color: var(--lcs-text);
+  padding: 20px;
+}
+
+.lcs-error-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--lcs-error);
+  margin: 16px 0 8px;
+}
+
+.lcs-error-msg {
+  color: var(--lcs-text-dim);
+  font-size: 13px;
+  line-height: 1.6;
+  max-width: 350px;
+  word-break: break-word;
+}
+
+/* ── Solution Display ───────────────────────────────────────────────── */
+
+.lcs-solution {
+  animation: lcs-fade-in 0.5s ease;
+}
+
+@keyframes lcs-fade-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Meta: difficulty badge + complexity */
+.lcs-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.lcs-badge {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.lcs-badge-easy {
+  background: rgba(34, 197, 94, 0.12);
+  color: var(--lcs-easy);
+  border: 1px solid rgba(34, 197, 94, 0.25);
+}
+
+.lcs-badge-medium {
+  background: rgba(245, 158, 11, 0.12);
+  color: var(--lcs-medium);
+  border: 1px solid rgba(245, 158, 11, 0.25);
+}
+
+.lcs-badge-hard {
+  background: rgba(239, 68, 68, 0.12);
+  color: var(--lcs-hard);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+}
+
+.lcs-badge-unknown {
+  background: rgba(148, 163, 184, 0.12);
+  color: var(--lcs-text-dim);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.lcs-complexity {
+  font-size: 12px;
+  color: var(--lcs-text-dim);
+  background: rgba(255, 255, 255, 0.04);
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* Code block */
+.lcs-code-wrapper {
+  border-radius: var(--lcs-radius);
+  overflow: hidden;
+  border: 1px solid var(--lcs-border);
+  margin-bottom: 16px;
+}
+
+.lcs-code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  background: rgba(99, 102, 241, 0.06);
+  border-bottom: 1px solid var(--lcs-border);
+  font-size: 12px;
+  color: var(--lcs-text-dim);
+  font-weight: 600;
+}
+
+.lcs-code-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.lcs-action-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--lcs-text-dim);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.lcs-action-btn:hover {
+  background: rgba(99, 102, 241, 0.12);
+  border-color: rgba(99, 102, 241, 0.3);
+  color: var(--lcs-primary-hover);
+}
+
+.lcs-paste-btn {
+  background: rgba(99, 102, 241, 0.1);
+  border-color: rgba(99, 102, 241, 0.25);
+  color: var(--lcs-primary-hover);
+}
+
+.lcs-paste-btn:hover {
+  background: rgba(99, 102, 241, 0.2);
+  border-color: rgba(99, 102, 241, 0.4);
+}
+
+.lcs-code {
+  margin: 0;
+  padding: 16px;
+  background: rgba(10, 10, 25, 0.7);
+  overflow-x: auto;
+  font-family: 'Fira Code', 'JetBrains Mono', 'Consolas', monospace;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #c9d1d9;
+  tab-size: 4;
+}
+
+.lcs-code code {
+  font-family: inherit;
+  white-space: pre;
+}
+
+/* Explanation */
+.lcs-explanation {
+  background: var(--lcs-surface);
+  border: 1px solid var(--lcs-border);
+  border-radius: var(--lcs-radius);
+  padding: 16px;
+}
+
+.lcs-explanation-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--lcs-primary-hover);
+  margin-bottom: 8px;
+}
+
+.lcs-explanation p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--lcs-text-dim);
+}

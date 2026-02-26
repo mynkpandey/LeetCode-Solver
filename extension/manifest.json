@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "LeetCode Solver",
+  "version": "1.0.0",
+  "description": "AI-powered LeetCode problem solver. Generates optimal Python solutions using GPT right in your browser.",
+  "icons": {
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "activeTab",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://leetcode.com/*",
+    "http://localhost:3000/*"
+  ],
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://leetcode.com/problems/*"
+      ],
+      "js": [
+        "content/content.js"
+      ],
+      "css": [
+        "content/content.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "128": "icons/icon128.png"
+    },
+    "default_title": "LeetCode Solver"
+  }
+}
